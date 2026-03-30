@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraHealth | Smart Prescription Designer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ios-blue: #007AFF;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #e0e7ff, #f3f4f6),
+                        radial-gradient(circle at bottom left, #fae8ff, #f3f4f6);
+            background-attachment: fixed;
+            color: #1f2937;
+        }
+
+        /* Premium Glassmorphism */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(209, 213, 219, 0.3);
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-input:focus {
+            background: white;
+            border-color: var(--ios-blue);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+            outline: none;
+        }
+
+        /* Pill Selection Animation */
+        .pill-option {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: grayscale(100%);
+            opacity: 0.6;
+        }
+
+        .pill-option.active {
+            filter: grayscale(0%);
+            opacity: 1;
+            transform: scale(1.15);
+            background: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Segmented Control (iOS Style) */
+        .segmented-control {
+            display: flex;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 2px;
+            border-radius: 10px;
+        }
+
+        .segment-btn {
+            flex: 1;
+            padding: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .segment-btn.active {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            color: var(--ios-blue);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0; }
+            .glass-card { border: none !important; box-shadow: none !important; width: 100% !important; background: white !important;}
+            .print-container { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+        }
+
+        .floating-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 4px;
+            display: block;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 lg:p-12">
+
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-8">
+        
+        <!-- LEFT: THE DESIGNER (DASHBOARD) -->
+        <div class="w-full lg:w-5/12 space-y-6 no-print">
+            <header class="mb-8">
+                <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Aura<span class="text-blue-600">Health</span></h1>
+                <p class="text-slate-500 font-medium">Precision Prescription Designer</p>
+            </header>
+
+            <div class="glass-card p-8 space-y-6">
+                <!-- Patient Section -->
+                <section>
+                    <span class="floating-label">Patient Identity</span>
+                    <input type="text" id="pName" oninput="render()" placeholder="Full Patient Name" class="glass-input w-full p-4 text-lg font-medium">
+                </section>
+
+                <!-- Medication Section -->
+                <section class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <span class="floating-label">Medication Name</span>
+                        <input type="text" id="mName" oninput="render()" placeholder="e.g. Lipitor" class="glass-input w-full p-3 font-medium">
+                    </div>
+                    <div>
+                        <span class="floating-label">Strength</span>
+                        <input type="text" id="mStrength" oninput="render()" placeholder="500mg" class="glass-input w-full p-3">
+                    </div>
+                    <div>
+                        <span class="floating-label">Duration</span>
+                        <input type="text" id="mDuration" oninput="render()" placeholder="14 Days" class="glass-input w-full p-3">
+                    </div>
+                </section>
+
+                <!-- Pill Appearance Selection -->
+                <section>
+                    <span class="floating-label">Tablet Appearance</span>
+                    <div class="flex justify-between bg-slate-100/50 p-4 rounded-2xl">
+                        <img onclick="setPill(0, 'https://cdn-icons-png.flaticon.com/512/883/883360.png')" src="https://cdn-icons-png.flaticon.com/512/883/883360.png" class="pill-option active w-12 h-12 p-2 rounded-xl">
+                        <img onclick="setPill(1, 'https://cdn-icons-png.flaticon.com/512/2353/2353630.png')" src="https://cdn-icons-png.flaticon.com/512/2353/2353630.png" class="pill-option w-12 h-12 p-2 rounded-xl">
+                        <img onclick="setPill(2, 'https://cdn-icons-png.flaticon.com/512/3024/3024584.png')" src="https://cdn-icons-png.flaticon.com/512/3024/3024584.png" class="pill-option w-12 h-12 p-2 rounded-xl">
+                        <img onclick="setPill(3, 'https://cdn-icons-png.flaticon.com/512/4320/4320350.png')" src="https://cdn-icons-png.flaticon.com/512/4320/4320350.png" class="pill-option w-12 h-12 p-2 rounded-xl">
+                    </div>
+                </section>
+
+                <!-- Dosage & Timing -->
+                <section class="space-y-4">
+                    <span class="floating-label">Dosage Schedule</span>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div onclick="toggleTime('morn')" id="btn-morn" class="cursor-pointer p-3 rounded-2xl glass-input text-center transition-all border-2 border-transparent">
+                            <span class="text-xl">☀️</span><p class="text-xs font-bold mt-1">Morning</p>
+                        </div>
+                        <div onclick="toggleTime('noon')" id="btn-noon" class="cursor-pointer p-3 rounded-2xl glass-input text-center transition-all border-2 border-transparent">
+                            <span class="text-xl">🌤️</span><p class="text-xs font-bold mt-1">Noon</p>
+                        </div>
+                        <div onclick="toggleTime('night')" id="btn-night" class="cursor-pointer p-3 rounded-2xl glass-input text-center transition-all border-2 border-transparent">
+                            <span class="text-xl">🌙</span><p class="text-xs font-bold mt-1">Night</p>
+                        </div>
+                    </div>
+
+                    <div class="segmented-control mt-4">
+                        <button onclick="setFood('before')" id="food-before" class="segment-btn">Before Food</button>
+                        <button onclick="setFood('after')" id="food-after" class="segment-btn active">After Food</button>
+                    </div>
+                </section>
+
+                <button onclick="window.print()" class="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl hover:bg-blue-600 transition-all shadow-xl hover:shadow-blue-200 active:scale-[0.98]">
+                    Generate Digital Rx
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT: THE PRESCRIPTION (LIVE PREVIEW) -->
+        <div class="w-full lg:w-7/12 print-container">
+            <div id="captureArea" class="glass-card min-h-[842px] p-12 relative overflow-hidden bg-white shadow-2xl">
+                <!-- Aesthetic Background Element -->
+                <div class="absolute -top-20 -right-20 w-64 h-64 bg-blue-50 rounded-full blur-3xl opacity-50"></div>
+                
+                <!-- Doctor Header -->
+                <div class="relative flex justify-between items-start mb-16">
+                    <div>
+                        <h2 class="text-3xl font-black text-slate-800 tracking-tighter uppercase">Dr. Sophia Sterling</h2>
+                        <p class="text-blue-600 font-bold text-sm tracking-widest">CHIEF OF CARDIOLOGY</p>
+                        <div class="mt-4 text-slate-400 text-xs leading-relaxed">
+                            AuraHealth Luxury Clinics, Suite 402<br>
+                            London Medical District, UK<br>
+                            +44 20 7946 0958
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="inline-block px-4 py-1 rounded-full bg-slate-900 text-white text-[10px] font-bold mb-4 tracking-widest">OFFICIAL RX</div>
+                        <p class="text-slate-500 font-bold text-xs uppercase tracking-tighter">Issue Date</p>
+                        <p id="viewDate" class="text-slate-800 font-medium">30 Mar 2026</p>
+                    </div>
+                </div>
+
+                <!-- Patient & Rx Body -->
+                <div class="mb-12">
+                    <div class="grid grid-cols-2 gap-8 border-b border-slate-100 pb-8">
+                        <div>
+                            <span class="floating-label">Patient Name</span>
+                            <h3 id="viewPName" class="text-2xl font-bold text-slate-800">—</h3>
+                        </div>
+                        <div class="text-right">
+                            <span class="floating-label">Rx Number</span>
+                            <h3 class="text-lg font-mono font-bold text-slate-800">#RX-99201</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Medication Detail -->
+                <div class="bg-slate-50 rounded-[32px] p-8 flex items-center gap-10 mb-10 border border-slate-100">
+                    <div class="bg-white p-6 rounded-[24px] shadow-sm border border-slate-100">
+                        <img id="viewImg" src="https://cdn-icons-png.flaticon.com/512/883/883360.png" class="w-24 h-24 object-contain">
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-baseline gap-2">
+                            <h4 id="viewMName" class="text-3xl font-black text-slate-800 tracking-tight">Enter Medication</h4>
+                            <span id="viewStrength" class="text-xl font-medium text-slate-400"></span>
+                        </div>
+                        <p id="viewDuration" class="text-blue-600 font-bold mt-1 uppercase tracking-widest text-xs">Full Course: 0 Days</p>
+                        
+                        <!-- Food Alert Banner -->
+                        <div id="viewFood" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 text-green-700 text-xs font-bold border border-green-200">
+                            <span class="text-sm">🍽️</span> AFTER FOOD
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dosage Visualization -->
+                <div class="grid grid-cols-3 gap-6 mb-16">
+                    <div id="card-morn" class="glass-card bg-slate-50 p-6 text-center border-none opacity-20 transition-all duration-500">
+                        <span class="text-3xl mb-2 block">☀️</span>
+                        <p class="text-[10px] font-black text-slate-400 tracking-widest uppercase mb-1">Morning</p>
+                        <p class="text-lg font-bold text-slate-800">1 Tablet</p>
+                    </div>
+                    <div id="card-noon" class="glass-card bg-slate-50 p-6 text-center border-none opacity-20 transition-all duration-500">
+                        <span class="text-3xl mb-2 block">🌤️</span>
+                        <p class="text-[10px] font-black text-slate-400 tracking-widest uppercase mb-1">Afternoon</p>
+                        <p class="text-lg font-bold text-slate-800">1 Tablet</p>
+                    </div>
+                    <div id="card-night" class="glass-card bg-slate-50 p-6 text-center border-none opacity-20 transition-all duration-500">
+                        <span class="text-3xl mb-2 block">🌙</span>
+                        <p class="text-[10px] font-black text-slate-400 tracking-widest uppercase mb-1">Night</p>
+                        <p class="text-lg font-bold text-slate-800">1 Tablet</p>
+                    </div>
+                </div>
+
+                <!-- Footer Signature Area -->
+                <div class="absolute bottom-12 left-12 right-12 flex justify-between items-end">
+                    <div class="flex gap-4 items-center">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=SecureRx-ID" class="w-16 h-16 opacity-50 grayscale">
+                        <div class="text-[9px] text-slate-400 leading-tight font-medium">
+                            VERIFIED DIGITAL PRESCRIPTION<br>
+                            SECURE ID: 882-XCA-001<br>
+                            VALID FOR ALL PHARMACIES
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="font-serif text-2xl italic text-slate-400 mb-1 border-b border-slate-200 px-6">Sophia Sterling</div>
+                        <p class="text-[10px] font-black text-slate-400 tracking-widest uppercase">Authorizing Signature</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            morn: false,
+            noon: false,
+            night: false,
+            food: 'after',
+            img: 'https://cdn-icons-png.flaticon.com/512/883/883360.png'
+        };
+
+        function setPill(index, url) {
+            state.img = url;
+            const pills = document.querySelectorAll('.pill-option');
+            pills.forEach((p, i) => i === index ? p.classList.add('active') : p.classList.remove('active'));
+            render();
+        }
+
+        function toggleTime(time) {
+            state[time] = !state[time];
+            const btn = document.getElementById('btn-' + time);
+            const card = document.getElementById('card-' + time);
+            
+            if(state[time]) {
+                btn.style.borderColor = "#007AFF";
+                btn.style.background = "#eff6ff";
+                card.classList.remove('opacity-20');
+                card.style.background = "white";
+                card.style.boxShadow = "0 10px 30px rgba(0,122,255,0.1)";
+            } else {
+                btn.style.borderColor = "transparent";
+                btn.style.background = "rgba(255,255,255,0.5)";
+                card.classList.add('opacity-20');
+                card.style.background = "";
+                card.style.boxShadow = "none";
+            }
+        }
+
+        function setFood(type) {
+            state.food = type;
+            document.getElementById('food-before').classList.toggle('active', type === 'before');
+            document.getElementById('food-after').classList.toggle('active', type === 'after');
+            render();
+        }
+
+        function render() {
+            document.getElementById('viewPName').innerText = document.getElementById('pName').value || "—";
+            document.getElementById('viewMName').innerText = document.getElementById('mName').value || "Enter Medication";
+            document.getElementById('viewStrength').innerText = document.getElementById('mStrength').value || "";
+            document.getElementById('viewDuration').innerText = "Full Course: " + (document.getElementById('mDuration').value || "0 Days");
+            document.getElementById('viewImg').src = state.img;
+
+            const fBanner = document.getElementById('viewFood');
+            if(state.food === 'before') {
+                fBanner.innerHTML = '🕒 BEFORE FOOD';
+                fBanner.className = "mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-100 text-orange-700 text-xs font-bold border border-orange-200";
+            } else {
+                fBanner.innerHTML = '🍽️ AFTER FOOD';
+                fBanner.className = "mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 text-green-700 text-xs font-bold border border-green-200";
+            }
+        }
+
+        // Initialize Date
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        document.getElementById('viewDate').innerText = new Date().toLocaleDateString('en-US', options);
+    </script>
+</body>
+</html>
